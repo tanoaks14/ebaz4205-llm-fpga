@@ -43,15 +43,15 @@ Our first goal was uncompromising: run a real, unmodified pretrained instruction
 
 Generating one token with a standard dense transformer requires reading every weight from DDR3 once. The Zynq-7010's 16-bit DDR3-1066 interface (`533.3 MHz` clock, double data rate = `1,066.7 MT/s`, `2` bytes wide) has a hard theoretical ceiling:
 
-$$
+```math
 B_{\text{peak}} = 533.3\text{ MHz} \times 2\text{ transfers/clk} \times 2\text{ B/transfer} \approx 2{,}133\text{ MB/s}
-$$
+```
 
 Reading `84.1 MB` per token at peak bandwidth puts an unbreakable roof on autoregressive decode:
 
-$$
+```math
 R_{\text{max}} = \frac{2{,}133\text{ MB/s}}{84.1\text{ MB/token}} \approx 25.4\text{ tok/s}
-$$
+```
 
 No amount of LUTs or DSPs can push a streaming dense `135M` model past that roof on a single 16-bit DDR3 channel. Our job in V1 through V3 was to get as close to that physical limit as possible.
 
@@ -113,19 +113,19 @@ flowchart TD
 
 A Llama-style shared transformer block with hidden size $D = 256$, grouped-query attention $D_{\text{kv}} = 128$ (`4` Q heads, `2` KV heads, head dim $d_h = 64$), and SwiGLU FFN width $H = 768$ contains:
 
-$$
+```math
 N_w = \underbrace{D^2}_{Q} + \underbrace{D D_{\text{kv}}}_{K} + \underbrace{D D_{\text{kv}}}_{V} + \underbrace{D^2}_{O} + \underbrace{D H}_{\text{gate}} + \underbrace{D H}_{\text{up}} + \underbrace{H D}_{\text{down}}
-$$
+```
 
-$$
+```math
 N_w = 2(256^2) + 2(256 \times 128) + 3(256 \times 768) = 131{,}072 + 65{,}536 + 589{,}824 = 786{,}432\text{ weights}
-$$
+```
 
-Using **BitNet b1.58** ternary weights $w \in \{-1, 0, +1\}$, each weight packs into `2 bits` (`+1 = 01`, `0 = 00`, `-1 = 11`):
+Using **BitNet b1.58** ternary weights $w \in \lbrace -1, 0, +1 \rbrace$, each weight packs into `2 bits` (`+1 = 01`, `0 = 00`, `-1 = 11`):
 
-$$
+```math
 \text{Size}(W_{\text{BRAM}}) = 786{,}432 \times \frac{2\text{ bits}}{8\text{ bits/B}} = 196{,}608\text{ B} = 192\text{ KiB}
-$$
+```
 
 One `RAMB36E1` holds `4 KiB` of usable data width, so `192 KiB` maps cleanly onto **`48` of the Zynq-7010's `60` BRAMs**:
 
@@ -139,19 +139,19 @@ One `RAMB36E1` holds `4 KiB` of usable data width, so `192 KiB` maps cleanly ont
 
 ### BitNet b1.58 Ternary Arithmetic in Hardware
 
-Because weights are strictly $\{-1, 0, +1\}$, matrix multiplication needs **no multipliers in the inner MAC loop** — just conditional add, subtract, or skip, processing `128` MACs per cycle (`15.8 GMAC/s` peak at `123.1 MHz`).
+Because weights are strictly $\lbrace -1, 0, +1 \rbrace$, matrix multiplication needs **no multipliers in the inner MAC loop** — just conditional add, subtract, or skip, processing `128` MACs per cycle (`15.8 GMAC/s` peak at `123.1 MHz`).
 
 During training (via Straight-Through Estimator), each weight matrix $W$ is quantized by its mean absolute value $\gamma$:
 
-$$
-\gamma = \frac{1}{MK} \sum_{r,k} |W_{r,k}|, \qquad \widetilde{W}_{r,k} = \mathrm{clip}\!\left(\mathrm{round}\!\left(\frac{W_{r,k}}{\gamma}\right), -1, +1\right)
-$$
+```math
+\gamma = \frac{1}{MK} \sum_{r,k} |W_{r,k}|, \qquad \widetilde{W}_{r,k} = \text{clip}\left(\text{round}\left(\frac{W_{r,k}}{\gamma}\right), -1, +1\right)
+```
 
-Activations $x \in \mathbb{R}^K$ are quantized per vector to signed `int8` with scale $s_x = \frac{\max_k |x_k|}{127}$. On the FPGA, each row accumulates strictly in `int32`, multiplies once by its fixed-point row scale $S_r = \mathrm{round}(s_{w,r} \cdot 2^{q_{\text{bits}}})$ (`q_bits = 14`), and shifts right by `shift = 6`:
+Activations $x \in \mathbb{R}^K$ are quantized per vector to signed `int8` with scale $s_x = \frac{\max_k |x_k|}{127}$. On the FPGA, each row accumulates strictly in `int32`, multiplies once by its fixed-point row scale $S_r = \text{round}(s_{w,r} \cdot 2^{q_{\text{bits}}})$ (`q_bits = 14`), and shifts right by `shift = 6`:
 
-$$
-y_r = \left\lfloor \frac{\left(\sum_{k=0}^{K-1} \widetilde{W}_{r,k} \, x_{q,k}\right) S_r}{2^{\text{shift}}} \right\rfloor, \qquad \hat{y}_r = y_r \cdot s_x \cdot 2^{\text{shift} - q_{\text{bits}}}
-$$
+```math
+y_r = \left\lfloor \frac{\left(\sum_{k=0}^{K-1} \widetilde{W}_{r,k} x_{q,k}\right) S_r}{2^{\text{shift}}} \right\rfloor, \qquad \hat{y}_r = y_r \cdot s_x \cdot 2^{\text{shift} - q_{\text{bits}}}
+```
 
 With `max_i16 = 5,296` and `K = 768`, the worst-case shifted output is `8,071,104` — more than `260x` below signed `int32` overflow.
 
@@ -190,23 +190,23 @@ In Finite Element Analysis, iterating only on a fine mesh wastes time passing gl
 
 To keep autoregressive decoding **strictly causal** (zero peeking at future tokens), we left-pad the hidden state $x \in \mathbb{R}^{T \times D}$ with one zero vector:
 
-$$
+```math
 x_{\text{pad}} = [0, x_0, x_1, \dots, x_{T-1}]
-$$
+```
 
 At loop $\ell = 3$, we downsample by averaging consecutive pairs in $x_{\text{pad}}$:
 
-$$
+```math
 x_c[j] = W_{\text{down}} \cdot \frac{x_{\text{pad}}[2j] + x_{\text{pad}}[2j+1]}{2}
-$$
+```
 
 Because $x_{\text{pad}}[2j] = x_{2j-1}$ and $x_{\text{pad}}[2j+1] = x_{2j}$, coarse token $j$ **only sees fine positions $\le 2j$**. We verified causality with a perturbation test before every training run: perturbing token $t$ produced `max_diff = 0.00e+00` on all logits at positions $< t$.
 
 After running loops $\ell = 3 \dots 8$ at half sequence length ($T/2$), we upsample by repeating each coarse vector twice and fuse with a learned sigmoid gate:
 
-$$
-x_u[2j] = x_u[2j+1] = W_{\text{up}} \, x_c[j], \qquad x \leftarrow x_{\text{fine}} + \sigma(g) \odot x_u
-$$
+```math
+x_u[2j] = x_u[2j+1] = W_{\text{up}} x_c[j], \qquad x \leftarrow x_{\text{fine}} + \sigma(g) \odot x_u
+```
 
 Here is the hardware payoff during autoregressive token-by-token generation: on every **odd** token ($t = 2j+1$), $x_u[2j+1]$ is **identical** to the $x_u[2j]$ we already computed on the previous even token. So the runtime caches $x_u[2j]$ and **skips loops `3..8` completely** on odd tokens — cutting average loops per token from **`12` to `9`** (`25%` fewer FPGA calls and `4x` cheaper coarse attention) with **zero approximation**.
 
@@ -225,9 +225,9 @@ flowchart LR
 
 On top of the shared 192 KiB ternary block, each loop $\ell$ gets tiny FP32 modulation vectors (`FiLM`) and Rank-$r$ (`r = 4`) LoRA adapters on `q, o, gate, down`:
 
-$$
+```math
 \Delta y_\ell = \frac{1}{r} B_\ell (A_\ell h), \qquad y_{\text{out}} = (1 + s_\ell) \odot (W h + \Delta y_\ell) + b_\ell
-$$
+```
 
 At load time, `v4_loop_run.c` folds `1 + s` directly into `film_*_s`, folds `1/r` into `B`, and transposes `B` to `[L, R, out_f]` so applying LoRA is just `R = 4` contiguous NEON `saxpy` passes overlapped behind the FPGA GEMV wait window.
 
@@ -247,9 +247,9 @@ To perform exact logit-level distillation without carrying a `49,152`-token `lm_
 
 **Stage 1 (`train_distill_mg_lora.py`, `4,000` steps, `65.54M` tokens, `38.2 min` on RTX 4060 Ti):** We froze `SmolLM2-135M-Instruct` in BF16, gathered its logits strictly at our aligned token indices $z_T[\mathcal{I}]$, and minimized blended hard cross-entropy and temperature-scaled KL divergence ($\alpha = 0.70$, $T = 2.0$):
 
-$$
-\mathcal{L} = (1 - \alpha)\,\mathcal{L}_{\text{CE}}(z_S, y) + \alpha\, T^2\,\mathrm{KL}\!\left(\mathrm{softmax}\!\left(\frac{z_T[\mathcal{I}]}{T}\right) \;\Big\|\; \mathrm{softmax}\!\left(\frac{z_S}{T}\right)\right)
-$$
+```math
+\mathcal{L} = (1 - \alpha) \mathcal{L}_{\text{CE}}(z_S, y) + \alpha T^2 \text{KL}\left(\text{softmax}\left(\frac{z_T[\mathcal{I}]}{T}\right) \Big\Vert \text{softmax}\left(\frac{z_S}{T}\right)\right)
+```
 
 Every single one of the 10 evaluation checkpoints improved monotonically: `val_ce = 2.9843 -> 2.1520` (`val_ppl: 19.77 -> 8.60`).
 
@@ -311,9 +311,9 @@ The model was trained with `MAX_SEQ = 256` (`~200` words). To let it stream inde
 - Because $\Delta = 64$ is even, `cache_pos` stays even (`192 >> 1 == 96`), **preserving exact Multigrid fine/coarse stride alignment**.
 - Forward RoPE rotated each cached key by angle $\theta_p = p \cdot \omega_i$. To make shifted keys mathematically match their new slot $p - \Delta$, we apply the exact orthogonal inverse rotation $R(-\Delta)$:
 
-$$
+```math
 \begin{pmatrix} k'_0 \\ k'_1 \end{pmatrix} = \begin{pmatrix} \cos(\Delta \omega_i) & \sin(\Delta \omega_i) \\ -\sin(\Delta \omega_i) & \cos(\Delta \omega_i) \end{pmatrix} \begin{pmatrix} k_0 \\ k_1 \end{pmatrix}
-$$
+```
 
 Pass `-n 500 --no-eos` (or `--repl -n 600`) to stream past `256` tokens smoothly forever at flat memory and flat latency.
 
@@ -329,23 +329,23 @@ To answer that honestly, `export_onboard_bench.py` packs the exact evaluation su
 
 Compression is scored with tokenizer-agnostic **Bits-Per-Byte (BPB)** so a `V=1,024` student, a `V=8,192` student, and a `V=49,152` BF16 teacher are compared fairly:
 
-$$
-\mathrm{BPB} = \frac{\sum_{t=1}^{T} -\ln P(x_t \mid x_{<t})}{B_{\text{UTF-8}} \cdot \ln 2}
-$$
+```math
+\text{BPB} = \frac{\sum_{t=1}^{T} -\ln P(x_t \mid x_{<t})}{B_{\text{UTF-8}} \cdot \ln 2}
+```
 
 The Composite Intelligence Score (`0-100`) combines chance-adjusted discriminative accuracy (`45%`), generative fluency/diversity/non-collapse (`30%`), and normalized compression (`25%`):
 
-$$
-\mathrm{Disc} = \frac{1}{4}\sum_{i=1}^{4} \mathrm{clip}\!\left(\frac{\mathrm{acc}_i - c_i}{100 - c_i}, 0, 1\right) \cdot 100
-$$
+```math
+\text{Disc} = \frac{1}{4}\sum_{i=1}^{4} \text{clip}\left(\frac{\text{acc}_i - c_i}{100 - c_i}, 0, 1\right) \cdot 100
+```
 
-$$
-\mathrm{Gen} = 0.40 \cdot \mathrm{RealWords} + 0.30 \cdot \min(100, 1.4 \cdot \mathrm{Distinct2}) + 0.30 \cdot \mathrm{NonCollapse}
-$$
+```math
+\text{Gen} = 0.40 \cdot \text{RealWords} + 0.30 \cdot \min(100, 1.4 \cdot \text{Distinct2}) + 0.30 \cdot \text{NonCollapse}
+```
 
-$$
-\mathrm{Comp} = \mathrm{clip}\!\left(\frac{4.0 - \mathrm{BPB}}{4.0 - 0.8}, 0, 1\right) \cdot 100, \qquad \mathrm{Score} = 0.45\,\mathrm{Disc} + 0.30\,\mathrm{Gen} + 0.25\,\mathrm{Comp}
-$$
+```math
+\text{Comp} = \text{clip}\left(\frac{4.0 - \text{BPB}}{4.0 - 0.8}, 0, 1\right) \cdot 100, \qquad \text{Score} = 0.45 \text{ Disc} + 0.30 \text{ Gen} + 0.25 \text{ Comp}
+```
 
 ### Three Small Benchmark Bugs We Caught and Fixed
 
