@@ -44,13 +44,13 @@ Our first goal was uncompromising: run a real, unmodified pretrained instruction
 Generating one token with a standard dense transformer requires reading every weight from DDR3 once. The Zynq-7010's 16-bit DDR3-1066 interface (`533.3 MHz` clock, double data rate = `1,066.7 MT/s`, `2` bytes wide) has a hard theoretical ceiling:
 
 ```math
-B_{\text{peak}} = 533.3\text{ MHz} \times 2\text{ transfers/clk} \times 2\text{ B/transfer} \approx 2{,}133\text{ MB/s}
+B_{\text{peak}} = 533.3\text{ MHz} \times 2\text{ transfers/clk} \times 2\text{ B/transfer} \approx 2133\text{ MB/s}
 ```
 
 Reading `84.1 MB` per token at peak bandwidth puts an unbreakable roof on autoregressive decode:
 
 ```math
-R_{\text{max}} = \frac{2{,}133\text{ MB/s}}{84.1\text{ MB/token}} \approx 25.4\text{ tok/s}
+R_{\text{max}} = \frac{2133\text{ MB/s}}{84.1\text{ MB/token}} \approx 25.4\text{ tok/s}
 ```
 
 No amount of LUTs or DSPs can push a streaming dense `135M` model past that roof on a single 16-bit DDR3 channel. Our job in V1 through V3 was to get as close to that physical limit as possible.
@@ -118,13 +118,13 @@ N_w = \underbrace{D^2}_{Q} + \underbrace{D D_{\text{kv}}}_{K} + \underbrace{D D_
 ```
 
 ```math
-N_w = 2(256^2) + 2(256 \times 128) + 3(256 \times 768) = 131{,}072 + 65{,}536 + 589{,}824 = 786{,}432\text{ weights}
+N_w = 2(256^2) + 2(256 \times 128) + 3(256 \times 768) = 131072 + 65536 + 589824 = 786432\text{ weights}
 ```
 
 Using **BitNet b1.58** ternary weights $w \in \lbrace -1, 0, +1 \rbrace$, each weight packs into `2 bits` (`+1 = 01`, `0 = 00`, `-1 = 11`):
 
 ```math
-\text{Size}(W_{\text{BRAM}}) = 786{,}432 \times \frac{2\text{ bits}}{8\text{ bits/B}} = 196{,}608\text{ B} = 192\text{ KiB}
+\text{Size}(W_{\text{BRAM}}) = 786432 \times \frac{2\text{ bits}}{8\text{ bits/B}} = 196608\text{ B} = 192\text{ KiB}
 ```
 
 One `RAMB36E1` holds `4 KiB` of usable data width, so `192 KiB` maps cleanly onto **`48` of the Zynq-7010's `60` BRAMs**:
@@ -147,10 +147,10 @@ During training (via Straight-Through Estimator), each weight matrix $W$ is quan
 \gamma = \frac{1}{MK} \sum_{r,k} |W_{r,k}|, \qquad \widetilde{W}_{r,k} = \text{clip}\left(\text{round}\left(\frac{W_{r,k}}{\gamma}\right), -1, +1\right)
 ```
 
-Activations $x \in \mathbb{R}^K$ are quantized per vector to signed `int8` with scale $s_x = \frac{\max_k |x_k|}{127}$. On the FPGA, each row accumulates strictly in `int32`, multiplies once by its fixed-point row scale $S_r = \text{round}(s_{w,r} \cdot 2^{q_{\text{bits}}})$ (`q_bits = 14`), and shifts right by `shift = 6`:
+Activations $x \in \mathbb{R}^K$ are quantized per vector to signed `int8` with scale $s_x = \frac{\max_k |x_k|}{127}$. On the FPGA, each row accumulates strictly in `int32`, multiplies once by its fixed-point row scale $S_r = \text{round}(s_{w,r} \cdot 2^q)$ (`q = 14`), and shifts right by `shift = 6`:
 
 ```math
-y_r = \left\lfloor \frac{\left(\sum_{k=0}^{K-1} \widetilde{W}_{r,k} x_{q,k}\right) S_r}{2^{\text{shift}}} \right\rfloor, \qquad \hat{y}_r = y_r \cdot s_x \cdot 2^{\text{shift} - q_{\text{bits}}}
+y_r = \left\lfloor \frac{\left(\sum_{k=0}^{K-1} \widetilde{W}_{r,k} x_{q,k}\right) S_r}{2^{\text{shift}}} \right\rfloor, \qquad \hat{y}_r = y_r \cdot s_x \cdot 2^{\text{shift} - q}
 ```
 
 With `max_i16 = 5,296` and `K = 768`, the worst-case shifted output is `8,071,104` — more than `260x` below signed `int32` overflow.
@@ -200,7 +200,7 @@ At loop $\ell = 3$, we downsample by averaging consecutive pairs in $x_{\text{pa
 x_c[j] = W_{\text{down}} \cdot \frac{x_{\text{pad}}[2j] + x_{\text{pad}}[2j+1]}{2}
 ```
 
-Because $x_{\text{pad}}[2j] = x_{2j-1}$ and $x_{\text{pad}}[2j+1] = x_{2j}$, coarse token $j$ **only sees fine positions $\le 2j$**. We verified causality with a perturbation test before every training run: perturbing token $t$ produced `max_diff = 0.00e+00` on all logits at positions $< t$.
+Because $x_{\text{pad}}[2j] = x_{2j-1}$ and $x_{\text{pad}}[2j+1] = x_{2j}$, coarse token $j$ **only sees fine positions $\le 2j$**. We verified causality with a perturbation test before every training run: perturbing token $t$ produced `max_diff = 0.00e+00` on all logits at positions $\lt t$.
 
 After running loops $\ell = 3 \dots 8$ at half sequence length ($T/2$), we upsample by repeating each coarse vector twice and fuse with a learned sigmoid gate:
 
@@ -223,7 +223,7 @@ flowchart LR
     L911 --> OUT["Final RMSNorm + INT8 lm_head"]
 ```
 
-On top of the shared 192 KiB ternary block, each loop $\ell$ gets tiny FP32 modulation vectors (`FiLM`) and Rank-$r$ (`r = 4`) LoRA adapters on `q, o, gate, down`:
+On top of the shared 192 KiB ternary block, each loop $\ell$ gets tiny FP32 modulation vectors (`FiLM`) and rank $r$ (`r = 4`) LoRA adapters on `q, o, gate, down`:
 
 ```math
 \Delta y_\ell = \frac{1}{r} B_\ell (A_\ell h), \qquad y_{\text{out}} = (1 + s_\ell) \odot (W h + \Delta y_\ell) + b_\ell
@@ -248,7 +248,7 @@ To perform exact logit-level distillation without carrying a `49,152`-token `lm_
 **Stage 1 (`train_distill_mg_lora.py`, `4,000` steps, `65.54M` tokens, `38.2 min` on RTX 4060 Ti):** We froze `SmolLM2-135M-Instruct` in BF16, gathered its logits strictly at our aligned token indices $z_T[\mathcal{I}]$, and minimized blended hard cross-entropy and temperature-scaled KL divergence ($\alpha = 0.70$, $T = 2.0$):
 
 ```math
-\mathcal{L} = (1 - \alpha) \mathcal{L}_{\text{CE}}(z_S, y) + \alpha T^2 \text{KL}\left(\text{softmax}\left(\frac{z_T[\mathcal{I}]}{T}\right) \Big\Vert \text{softmax}\left(\frac{z_S}{T}\right)\right)
+\mathcal{L} = (1 - \alpha) \mathcal{L}_{\text{CE}}(z_S, y) + \alpha T^2 \text{KL}\left(\text{softmax}\left(\frac{z_T[\mathcal{I}]}{T}\right) \Vert \text{softmax}\left(\frac{z_S}{T}\right)\right)
 ```
 
 Every single one of the 10 evaluation checkpoints improved monotonically: `val_ce = 2.9843 -> 2.1520` (`val_ppl: 19.77 -> 8.60`).
@@ -330,7 +330,7 @@ To answer that honestly, `export_onboard_bench.py` packs the exact evaluation su
 Compression is scored with tokenizer-agnostic **Bits-Per-Byte (BPB)** so a `V=1,024` student, a `V=8,192` student, and a `V=49,152` BF16 teacher are compared fairly:
 
 ```math
-\text{BPB} = \frac{\sum_{t=1}^{T} -\ln P(x_t \mid x_{<t})}{B_{\text{UTF-8}} \cdot \ln 2}
+\text{BPB} = \frac{\sum_{t=1}^{T} -\ln P(x_t \mid x_{\lt t})}{B_{\text{UTF-8}} \cdot \ln 2}
 ```
 
 The Composite Intelligence Score (`0-100`) combines chance-adjusted discriminative accuracy (`45%`), generative fluency/diversity/non-collapse (`30%`), and normalized compression (`25%`):
