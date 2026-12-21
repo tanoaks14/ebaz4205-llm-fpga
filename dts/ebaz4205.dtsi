@@ -1,0 +1,58 @@
+/*
+ * Custom board DTSI for Ebang EBAZ4205 (xc7z010clg400-1)
+ * Passed to sdtgen via: gen_sdt.sh --custom-dts ebaz4205.dtsi
+ * Hardware verified against mainline Linux arch/arm/boot/dts/xilinx/zynq-ebaz4205.dts
+ * and xjtuecho/EBAZ4205 dmesg.log (IP101GA PHY @ addr 0, MII mode, 25 MHz FCLK_CLK3).
+ */
+
+/ {
+	model = "Ebang EBAZ4205";
+	compatible = "ebang,ebaz4205", "xlnx,zynq-7000";
+
+	aliases {
+		ethernet0 = &gem0;
+		serial0 = &uart1;
+		mmc0 = &sdhci0;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+};
+
+&clkc {
+	ps-clk-frequency = <33333333>;
+	fclk-enable = <0x9>; /* FCLK_CLK3 (25 MHz Ethernet) | FCLK_CLK0 (100 MHz PL accel) */
+};
+
+&gem0 {
+	status = "okay";
+	phy-mode = "mii";
+	phy-handle = <&phy0>;
+
+	/* Route 25 MHz reference clock on FCLK_CLK3 (clkc 18) -> PL pin U18 -> IP101GA */
+	assigned-clocks = <&clkc 18>;
+	assigned-clock-rates = <25000000>;
+
+	phy0: ethernet-phy@0 {
+		reg = <0>;
+	};
+};
+
+&sdhci0 {
+	status = "okay";
+	disable-wp;
+	no-1-8-v;
+};
+
+&uart1 {
+	status = "okay";
+};
+
+&nfc0 {
+	status = "okay";
+};
+
+&smcc {
+	status = "okay";
+};

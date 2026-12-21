@@ -1,0 +1,174 @@
+{
+  "results": [
+    {
+      "name": "Looped-Base 1.06M",
+      "params": 1058048,
+      "d1_acc": 70.0,
+      "d1_margin": 0.27399565422206507,
+      "d2_acc": 95.0,
+      "d2_margin": 0.4266409456381986,
+      "d3_acc": 25.0,
+      "d4_acc": 56.25,
+      "d4_margin": 0.15050098890065006,
+      "real_word_pct": 99.78046103183316,
+      "clean_end_pct": 75.0,
+      "distinct_2_pct": 70.59483726150393,
+      "distinct_3_pct": 89.43742824339839,
+      "rep_4g_pct": 1.0575793184488838,
+      "eos_stop_pct": 60.0,
+      "greedy_non_collapse_pct": 90.0,
+      "bpb": 0.9396423863022555,
+      "bpb_early": 0.7994384473271803,
+      "bpb_late": 1.0410824916874677,
+      "context_gain_bpb": -0.2416440443602874,
+      "composite_score": 68.90889867578309,
+      "subscores": {
+        "discriminative": 35.625,
+        "generative": 96.56201606256491,
+        "compression": 95.6361754280545
+      },
+      "showcase": {
+        "Once upon a time,": "Once upon a time, there was a little girl named Lucy. Lucy loved to play outside in the garden. One day, she found a small box with a big spark in her house.\nWhile playing, Lucy saw a big, shiny ball in her yard. It was very pretty. Lucy was sad, but she was not scared. She wanted to play with it. So, she went to her room and saw the ball.\nAfter a while, Lucy went to the park. She saw the balloon, and it was so fun!",
+        "Lily wanted to surprise her mom, so she": "Lily wanted to surprise her mom, so she said, \"No, you must keep me!\"\nLila and her mom went to the park. They saw a big ball in the park. It was a dog, and the ball was very fun. They were all happy.\n",
+        "A tiny frog got lost in the garden and": "A tiny frog got lost in the garden and said, \"Hello, Ducky! I'm hungry!\" \nThe wise frog said, \"I want to play a game to get your friends. I have a rare toy and your friends.\" The frog listened to the mark and said, \"It's so pretty!\"\nThe frog and the frog became best friends. They played together and had fun together.\n"
+      },
+      "eval_s": 18.815436124801636
+    },
+    {
+      "name": "Looped-MG+LoRA 1.35M",
+      "params": 1349120,
+      "d1_acc": 80.0,
+      "d1_margin": 0.38505182870182625,
+      "d2_acc": 100.0,
+      "d2_margin": 0.5001563173602426,
+      "d3_acc": 50.0,
+      "d4_acc": 68.75,
+      "d4_margin": 0.23023528191748213,
+      "real_word_pct": 99.59807073954984,
+      "clean_end_pct": 30.0,
+      "distinct_2_pct": 62.33660130718954,
+      "distinct_3_pct": 84.71760797342192,
+      "rep_4g_pct": 2.1114864864864864,
+      "eos_stop_pct": 20.0,
+      "greedy_non_collapse_pct": 90.0,
+      "bpb": 0.8600290475098189,
+      "bpb_early": 0.7352768676256414,
+      "bpb_late": 0.9601790878140001,
+      "context_gain_bpb": -0.2249022201883587,
+      "composite_score": 78.4059533197814,
+      "subscores": {
+        "discriminative": 57.70833333333333,
+        "generative": 93.02060084483954,
+        "compression": 98.12409226531815
+      },
+      "showcase": {
+        "Once upon a time,": "Once upon a time, there was a little girl named Sue. Sue loved to play outside with her friends. One day, Sue's friends, Sue, went to the park to play. They played near the big dog and had a lot of fun.\nWhile playing, Sue said, \"We are playing with the ball in the yard!\" Sue thought about it and said, \"We can't play with it.\" They played with the ball and had lots of fun.\nBut then, something unexpected happened. Sue's friends jumped out from be",
+        "Lily wanted to surprise her mom, so she": "Lily wanted to surprise her mom, so she said, \"Look, Mom! This is my phone! I will make you set and share.\"\nLily and her mom went home. They loved the snack and always enjoyed it. They laughed and played in the park, laughing and having fun.\nBut then, something unexpected happened. A big wind came and blew the snack away. Lily and her mom were surprised. They did not know what to do. They wanted to help the bird, but it was",
+        "A tiny frog got lost in the garden and": "A tiny frog got lost in the garden and went home.\nOne day, the frog saw a little bird on the ground. The bird was scared, but he wanted to help. The bird wanted to help the bird. The bird said, \"I can help you cross the bird.\"\nThe frog looked up at the bird. The frog said, \"I can help you cross the bird. I will help you.\" The frog said, \"I will help you remember your net.\"\nThe frog"
+      },
+      "eval_s": 32.71250772476196
+    },
+    {
+      "name": "Looped-MG+KD 3.18M",
+      "params": 3184128,
+      "d1_acc": 100.0,
+      "d1_margin": 0.6539583883118325,
+      "d2_acc": 95.0,
+      "d2_margin": 0.564693157721036,
+      "d3_acc": 31.25,
+      "d4_acc": 100.0,
+      "d4_margin": 0.3862841616960179,
+      "real_word_pct": 99.87357774968395,
+      "clean_end_pct": 15.0,
+      "distinct_2_pct": 55.377720870678615,
+      "distinct_3_pct": 80.73929961089495,
+      "rep_4g_pct": 4.270696452036794,
+      "eos_stop_pct": 10.0,
+      "greedy_non_collapse_pct": 50.0,
+      "bpb": 0.8166666428100614,
+      "bpb_early": 0.7150544998543247,
+      "bpb_late": 0.9267234115820301,
+      "context_gain_bpb": -0.2116689117277054,
+      "composite_score": 81.89471401271398,
+      "subscores": {
+        "discriminative": 74.58333333333334,
+        "generative": 78.20807386555859,
+        "compression": 99.47916741218557
+      },
+      "showcase": {
+        "Once upon a time,": "Once upon a time, there was a little girl named Emma. Emma was very happy and excited.\n\n\n\n\n\n\nOne day, Emma's mom came to the park with a new toy. She told her to tell her about her toys and not to play with. She asked her mom for help, so she said, \"I'm going to play with you, but I don't know what to do.\"\nEmma was happy and thanked her mom. She said, \"Thank you, mom. I know you are a good friend, but I",
+        "Lily wanted to surprise her mom, so she": "Lily wanted to surprise her mom, so she went to her mom and said, \"I'll get your mom in the car.\"\nHer mom gave her a big hug and said, \"Don't worry, but I'll make it to the car.\" Lily was happy to help her mom. She said, \"Thank you, Mom.\" Her mom smiled and said, \"You're welcome, Lily. I'm glad you did not know you had to go back to your mom.\"\nLily and her mom went to the store. Lily saw a big, old man. He had a big",
+        "A tiny frog got lost in the garden and": "A tiny frog got lost in the garden and came to visit the pond. It was about to come and look at the garden.\n\n\nThe young frog was very happy. He saw a big, red frog and ran to him. He was so happy. He ran to the frog and ran to his house. He jumped up and jumped out of the garden. He was so happy!\nThe frog was happy and laughed. He said, \"Thank you, buddy!\"\nThe frog said, \"Thank you for helping me!\"\nThe frog said, \"You are a brave frog"
+      },
+      "eval_s": 33.606550216674805
+    },
+    {
+      "name": "Looped-MG+KD-S2 3.18M",
+      "params": 3184128,
+      "d1_acc": 100.0,
+      "d1_margin": 0.686445954560462,
+      "d2_acc": 95.0,
+      "d2_margin": 0.6206521878861168,
+      "d3_acc": 37.5,
+      "d4_acc": 93.75,
+      "d4_margin": 0.4082106515615307,
+      "real_word_pct": 99.86495611073599,
+      "clean_end_pct": 35.0,
+      "distinct_2_pct": 61.190965092402465,
+      "distinct_3_pct": 83.13671061762665,
+      "rep_4g_pct": 4.363124560168895,
+      "eos_stop_pct": 25.0,
+      "greedy_non_collapse_pct": 80.0,
+      "bpb": 0.7190160318685324,
+      "bpb_early": 0.5874634741633117,
+      "bpb_late": 0.8517898244572596,
+      "context_gain_bpb": -0.2643263502939479,
+      "composite_score": 84.98760633493103,
+      "subscores": {
+        "discriminative": 73.54166666666666,
+        "generative": 89.64618778310343,
+        "compression": 100.0
+      },
+      "showcase": {
+        "Once upon a time,": "Once upon a time, there was a little girl named Lucy. Lucy loved to play outside in the park. One day, she saw a big tree with a big tree. Lucy wanted to climb the tree, but it was too high.\nLucy was scared and she wanted to help her friend. She thought, \"I will jump over the tree and see if I can climb the tree.\" So, she climbed the tree and climbed down.\nAs she climbed, she saw a big tree. The tree was very tall and had a long branch. Lucy and her",
+        "Lily wanted to surprise her mom, so she": "Lily wanted to surprise her mom, so she went to the kitchen.\nAt the kitchen, Lily saw her friend, Tom. \"Look, Tom! I found a big box!\" Lily said. \"What are you doing?\" Tom said, \"I like the box. It's too big!\"\nLily opened the box and found a shiny key. She found the key and said, \"Wow, that's a key!\" Tom said, \"I found it! Let's put it in the box.\"\nLily and Tom took the key and the box inside. They went inside the box",
+        "A tiny frog got lost in the garden and": "A tiny frog got lost in the garden and wanted to find its way home.\n\"Help me, I'm lost,\" said the frog. \"I can't find my home.\"\nThe frog looked and looked for the rabbit's home. He looked under the tree and found it under the big tree. He decided to help the frog. He used his paws to pull the rabbit out of the tree.\nThe frog was happy and said, \"Thank you, frog! You are so kind and helpful. I will help you find your home.\"\nThe frog was so happy and thanked"
+      },
+      "eval_s": 32.236432790756226
+    },
+    {
+      "name": "SmolLM2-135M Ref",
+      "params": 134515008,
+      "d1_acc": 100.0,
+      "d1_margin": 0.7963334469913832,
+      "d2_acc": 100.0,
+      "d2_margin": 0.4582440691906772,
+      "d3_acc": 25.0,
+      "d4_acc": 93.75,
+      "d4_margin": 0.5641659246105348,
+      "real_word_pct": 94.13619167717529,
+      "clean_end_pct": 15.0,
+      "distinct_2_pct": 80.07662835249042,
+      "distinct_3_pct": 94.82535575679172,
+      "rep_4g_pct": 2.2280471821756227,
+      "eos_stop_pct": 10.0,
+      "greedy_non_collapse_pct": 30.0,
+      "bpb": 0.7635461967396994,
+      "bpb_early": 0.8454344126003104,
+      "bpb_late": 0.712362442317316,
+      "context_gain_bpb": 0.13307197028299433,
+      "composite_score": 80.34009300126104,
+      "subscores": {
+        "discriminative": 71.875,
+        "generative": 76.65447667087011,
+        "compression": 100.0
+      },
+      "showcase": {
+        "Once upon a time,": "Once upon a time, I had the privilege of working in a very prestigious university, where I was known for my exceptional teaching abilities and strong work ethic. I was fortunate to have a very talented colleague, Dr. Emma Taylor, who was a renowned professor of classical philology. We were a team that shared a passion for linguistic analysis and would often engage in lively debates and discussions about the intricacies of language.\n\nOne of the most memorable moments for me came during a particularly challenging semester. I was assigned to teach a course on the evolution of Latin, and we were",
+        "Lily wanted to surprise her mom, so she": "Lily wanted to surprise her mom, so she decided to put on a show to get her mom to see the new documentary series. She knew she had to get the kids involved, so she started planning a special surprise for her mom, who was in the hospital.\n\nShe told them that her mom had been working late and she was feeling a bit frazzled. She wanted to give her mom a chance to relax and get some rest. She also told them that she had a lot of work ahead of her, but she was determined to make it work.\n\nAs they watched",
+        "A tiny frog got lost in the garden and": "A tiny frog got lost in the garden and was struggling to find its way back to the pond. The pond had a beautiful pond lily, and the frog was so happy to be back in the garden. But, the frog was scared and didn't know how to get out of the water.\n\nThe frog then decided to explore the garden. It saw a small rock and climbed up to it. The rock was very small and it looked like a tiny frog. The frog climbed up the rock and finally reached the water.\n\nThe frog swam to the water and looked for food."
+      },
+      "eval_s": 18.98806643486023
+    }
+  ]
+}

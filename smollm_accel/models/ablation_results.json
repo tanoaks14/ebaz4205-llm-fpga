@@ -1,0 +1,179 @@
+{
+  "config": {
+    "steps": 600,
+    "batch": 64,
+    "seq": 192,
+    "lr": 0.003,
+    "seed": 42,
+    "eval_batches": 30
+  },
+  "core": {
+    "baseline": {
+      "params": 1058048,
+      "val_loss": 3.202213915189107,
+      "val_ppl": 24.58690330485573,
+      "wall_s": 86.04727602005005,
+      "tok_s": 85683.13072783442
+    },
+    "dyn_rope": {
+      "params": 1058048,
+      "val_loss": 3.303124276796977,
+      "val_ppl": 27.197478771921006,
+      "wall_s": 85.35642766952515,
+      "tok_s": 86376.62331119692
+    },
+    "pid_momentum": {
+      "params": 1067264,
+      "val_loss": 3.225927146275838,
+      "val_ppl": 25.17690601277175,
+      "wall_s": 101.51104760169983,
+      "tok_s": 72630.51829519826
+    },
+    "film_lora": {
+      "params": 1217792,
+      "val_loss": 3.1584627548853557,
+      "val_ppl": 23.53438998146487,
+      "wall_s": 101.39669823646545,
+      "tok_s": 72712.42681695634
+    },
+    "multigrid_vcycle": {
+      "params": 1189376,
+      "val_loss": 3.016307250658671,
+      "val_ppl": 20.415762022207286,
+      "wall_s": 73.21214389801025,
+      "tok_s": 100704.60455673633
+    },
+    "combo_v4_ready": {
+      "params": 1079552,
+      "val_loss": 3.2264750480651854,
+      "val_ppl": 25.19070426432455,
+      "wall_s": 116.02736568450928,
+      "tok_s": 63543.63004368664
+    }
+  },
+  "extrapolation_ppl": {
+    "baseline": {
+      "6": 32.155798522813065,
+      "8": 27.103416353227413,
+      "12": 24.58690330485573,
+      "16": 25.89699210248478,
+      "20": 29.313090131329407
+    },
+    "dyn_rope": {
+      "6": 33.68889157975368,
+      "8": 29.272007185111196,
+      "12": 27.197478771921006,
+      "16": 28.93659644981401,
+      "20": 33.02847972620639
+    },
+    "pid_momentum": {
+      "6": 32.45472600668423,
+      "8": 27.62263406317685,
+      "12": 25.17690601277175,
+      "16": 26.89044124557818,
+      "20": 31.151691282367747
+    },
+    "combo_v4_ready": {
+      "6": 32.925266952448226,
+      "8": 27.970297422785354,
+      "12": 25.19070426432455,
+      "16": 26.916106757394594,
+      "20": 31.5975694390533
+    }
+  },
+  "clock_gating": {
+    "baseline": [
+      {
+        "eps": 0.0,
+        "val_ppl": 24.58690330485573,
+        "avg_loops": 12.0,
+        "speedup": 1.0
+      },
+      {
+        "eps": 0.05,
+        "val_ppl": 24.587460784955496,
+        "avg_loops": 11.987983163197836,
+        "speedup": 1.001002406880171
+      },
+      {
+        "eps": 0.1,
+        "val_ppl": 28.137867228195308,
+        "avg_loops": 7.799473889668783,
+        "speedup": 1.5385653147573521
+      },
+      {
+        "eps": 0.15,
+        "val_ppl": 37.35895695257678,
+        "avg_loops": 5.099788586298625,
+        "speedup": 2.353038718553915
+      },
+      {
+        "eps": 0.2,
+        "val_ppl": 45.97224779832354,
+        "avg_loops": 4.0028565406799315,
+        "speedup": 2.997859123365351
+      },
+      {
+        "eps": 0.25,
+        "val_ppl": 52.72671634091671,
+        "avg_loops": 3.478681182861328,
+        "speedup": 3.449583152121348
+      },
+      {
+        "eps": 0.35,
+        "val_ppl": 61.250638644825564,
+        "avg_loops": 3.067000404993693,
+        "speedup": 3.9126176770181016
+      }
+    ],
+    "combo_v4_ready": [
+      {
+        "eps": 0.0,
+        "val_ppl": 25.19070426432455,
+        "avg_loops": 12.0,
+        "speedup": 1.0
+      },
+      {
+        "eps": 0.05,
+        "val_ppl": 25.19467870297282,
+        "avg_loops": 11.980813598632812,
+        "speedup": 1.0016014272494296
+      },
+      {
+        "eps": 0.1,
+        "val_ppl": 28.982057815776873,
+        "avg_loops": 7.918506050109864,
+        "speedup": 1.515437372158541
+      },
+      {
+        "eps": 0.15,
+        "val_ppl": 37.63773216644366,
+        "avg_loops": 5.2435737768809,
+        "speedup": 2.28851552597742
+      },
+      {
+        "eps": 0.2,
+        "val_ppl": 47.94032698458457,
+        "avg_loops": 4.06183557510376,
+        "speedup": 2.9543293366062606
+      },
+      {
+        "eps": 0.25,
+        "val_ppl": 55.498981090410275,
+        "avg_loops": 3.527229897181193,
+        "speedup": 3.402103165883764
+      },
+      {
+        "eps": 0.35,
+        "val_ppl": 63.85257455940971,
+        "avg_loops": 3.1265870094299317,
+        "speedup": 3.8380508726632083
+      }
+    ]
+  },
+  "best_variant": "multigrid_vcycle",
+  "stories": {
+    "baseline": "Once upon a time, - a sound of coakious! We are very strong. I can make a walk in the park. They were happy. She had a fun day. She said, \"I love you!\"\nSara smiled and hugged the hole. There was very happy. The puss was not a game. He said, \"No, mom. I will pull, Tim, you are good. I am not repane.\"\nMayte",
+    "multigrid_vcycle": "Once upon a time, Piaa named Midy. Molly loved to go to the park. One day, they were playing with the ball, so she saw a big bird. The cat liked to eat the bird. They both laughed and laughed. They played with the ball and had lots of fun.\n"
+  }
+}

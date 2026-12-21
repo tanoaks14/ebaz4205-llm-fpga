@@ -1,0 +1,870 @@
+/dts-v1/;
+
+/ {
+	#address-cells = <0x01>;
+	#size-cells = <0x01>;
+	compatible = "ebang,ebaz4205\0xlnx,zynq-7000";
+	model = "Ebang EBAZ4205";
+	vivado-version = "2026.2";
+	device_id = "7z010";
+	slrcount = <0x01>;
+	family = "Zynq";
+	speed_grade = "1";
+
+	options {
+
+		u-boot {
+			compatible = "u-boot,config";
+			bootscr-address = <0x00 0x3000000>;
+		};
+	};
+
+	cpus {
+		phandle = <0x2f>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		compatible = "cpus,cluster";
+		#ranges-address-cells = <0x01>;
+		#ranges-size-cells = <0x01>;
+
+		cpu@0 {
+			phandle = <0x2b>;
+			compatible = "arm,cortex-a9";
+			device_type = "cpu";
+			reg = <0x00>;
+			clocks = <0x20 0x03>;
+			clock-latency = <0x3e8>;
+			cpu0-supply = <0x21>;
+			operating-points = <0xa2c2b 0xf4240 0x51616 0xf4240>;
+			xlnx,i-cache-size = <0x8000>;
+			xlnx,d-cache-line-size = <0x14>;
+			xlnx,i-cache-line-size = <0x14>;
+			xlnx,cpu-1x-clk-freq-hz = <0x69f6bcb>;
+			xlnx,ip-name = "ps7_cortexa9";
+			xlnx,d-cache-size = <0x8000>;
+			xlnx,num-cores = <0x02>;
+			xlnx,cpu-clk-freq-hz = <0x27bc86bf>;
+			bus-handle = <0x01>;
+		};
+
+		cpu@1 {
+			phandle = <0x2d>;
+			compatible = "arm,cortex-a9";
+			device_type = "cpu";
+			reg = <0x01>;
+			clocks = <0x20 0x03>;
+			xlnx,i-cache-size = <0x8000>;
+			xlnx,d-cache-line-size = <0x14>;
+			xlnx,i-cache-line-size = <0x14>;
+			xlnx,cpu-1x-clk-freq-hz = <0x69f6bcb>;
+			xlnx,ip-name = "ps7_cortexa9";
+			xlnx,d-cache-size = <0x8000>;
+			xlnx,cpu-clk-freq-hz = <0x27bc86bf>;
+			bus-handle = <0x01>;
+		};
+	};
+
+	fpga-region {
+		phandle = <0x30>;
+		compatible = "fpga-region";
+		fpga-mgr = <0x0b>;
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+		ranges;
+	};
+
+	pmu@f8891000 {
+		compatible = "arm,cortex-a9-pmu";
+		interrupts = <0x00 0x05 0x04 0x00 0x06 0x04>;
+		interrupt-parent = <0x12>;
+		reg = <0xf8891000 0x1000 0xf8893000 0x1000>;
+	};
+
+	fixedregulator {
+		phandle = <0x21>;
+		compatible = "regulator-fixed";
+		regulator-name = "VCCPINT";
+		regulator-min-microvolt = <0xf4240>;
+		regulator-max-microvolt = <0xf4240>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+
+	replicator {
+		compatible = "arm,coresight-static-replicator";
+		clocks = <0x20 0x1b 0x20 0x2e 0x20 0x2f>;
+		clock-names = "apb_pclk\0dbg_trc\0dbg_apb";
+
+		out-ports {
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			port@0 {
+				reg = <0x00>;
+
+				endpoint {
+					phandle = <0x27>;
+					remote-endpoint = <0x22>;
+				};
+			};
+
+			port@1 {
+				reg = <0x01>;
+
+				endpoint {
+					phandle = <0x26>;
+					remote-endpoint = <0x23>;
+				};
+			};
+		};
+
+		in-ports {
+
+			port {
+
+				endpoint {
+					phandle = <0x28>;
+					remote-endpoint = <0x24>;
+				};
+			};
+		};
+	};
+
+	axi {
+		phandle = <0x01>;
+		bootph-all;
+		compatible = "simple-bus";
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+		interrupt-parent = <0x12>;
+		ranges;
+
+		adc@f8007100 {
+			phandle = <0x1f>;
+			compatible = "xlnx,zynq-xadc-1.00.a";
+			reg = <0xf8007100 0x20>;
+			interrupts = <0x00 0x07 0x04>;
+			interrupt-parent = <0x12>;
+			clocks = <0x20 0x0c>;
+			status = "okay";
+			xlnx,ip-name = "ps7_xadc";
+		};
+
+		can@e0008000 {
+			phandle = <0x31>;
+			compatible = "xlnx,zynq-can-1.0";
+			status = "disabled";
+			clocks = <0x20 0x13 0x20 0x24>;
+			clock-names = "can_clk\0pclk";
+			reg = <0xe0008000 0x1000>;
+			interrupts = <0x00 0x1c 0x04>;
+			interrupt-parent = <0x12>;
+			tx-fifo-depth = <0x40>;
+			rx-fifo-depth = <0x40>;
+		};
+
+		can@e0009000 {
+			phandle = <0x32>;
+			compatible = "xlnx,zynq-can-1.0";
+			status = "disabled";
+			clocks = <0x20 0x14 0x20 0x25>;
+			clock-names = "can_clk\0pclk";
+			reg = <0xe0009000 0x1000>;
+			interrupts = <0x00 0x33 0x04>;
+			interrupt-parent = <0x12>;
+			tx-fifo-depth = <0x40>;
+			rx-fifo-depth = <0x40>;
+		};
+
+		gpio@e000a000 {
+			phandle = <0x10>;
+			compatible = "xlnx,zynq-gpio-1.0";
+			#gpio-cells = <0x02>;
+			clocks = <0x20 0x2a>;
+			gpio-controller;
+			interrupt-controller;
+			#interrupt-cells = <0x02>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x14 0x04>;
+			reg = <0xe000a000 0x1000>;
+			xlnx,mio-gpio-mask = <0x5600>;
+			status = "okay";
+			gpio-mask-high = <0x00>;
+			xlnx,emio-gpio-width = <0x40>;
+			xlnx,ip-name = "ps7_gpio";
+			gpio-mask-low = <0x5600>;
+			emio-gpio-width = <0x40>;
+		};
+
+		i2c@e0004000 {
+			phandle = <0x33>;
+			compatible = "cdns,i2c-r1p10";
+			status = "disabled";
+			clocks = <0x20 0x26>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x19 0x04>;
+			clock-frequency = <0x61a80>;
+			reg = <0xe0004000 0x1000>;
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+		};
+
+		i2c@e0005000 {
+			phandle = <0x34>;
+			compatible = "cdns,i2c-r1p10";
+			status = "disabled";
+			clocks = <0x20 0x27>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x30 0x04>;
+			clock-frequency = <0x61a80>;
+			reg = <0xe0005000 0x1000>;
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+		};
+
+		interrupt-controller@f8f01000 {
+			phandle = <0x12>;
+			compatible = "arm,cortex-a9-gic";
+			#interrupt-cells = <0x03>;
+			interrupt-controller;
+			reg = <0xf8f01000 0x1000 0xf8f00100 0x100>;
+			status = "okay";
+			xlnx,irq-f2p-mode = "DIRECT";
+			xlnx,ip-name = "ps7_intc_dist";
+		};
+
+		cache-controller@f8f02000 {
+			phandle = <0x14>;
+			compatible = "arm,pl310-cache";
+			reg = <0xf8f02000 0x1000>;
+			interrupts = <0x00 0x02 0x04>;
+			arm,data-latency = <0x03 0x02 0x02>;
+			arm,tag-latency = <0x02 0x02 0x02>;
+			cache-unified;
+			cache-level = <0x02>;
+			status = "okay";
+			xlnx,ip-name = "ps7_pl310";
+		};
+
+		memory-controller@f8006000 {
+			phandle = <0x0a>;
+			compatible = "xlnx,zynq-ddrc-a05";
+			reg = <0xf8006000 0x1000>;
+			status = "okay";
+			xlnx,ddr-clk-freq-hz = <0x1fca057e>;
+			xlnx,ip-name = "ps7_ddrc";
+			xlnx,has-ecc = <0x00>;
+		};
+
+		sram@fffc0000 {
+			phandle = <0x35>;
+			compatible = "mmio-sram";
+			reg = <0xfffc0000 0x10000>;
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+			ranges = <0x00 0xfffc0000 0x10000>;
+
+			ocm-sram@0 {
+				reg = <0x00 0x10000>;
+			};
+		};
+
+		serial@e0000000 {
+			phandle = <0x36>;
+			compatible = "xlnx,xuartps\0cdns,uart-r1p8";
+			status = "disabled";
+			clocks = <0x20 0x17 0x20 0x28>;
+			clock-names = "uart_clk\0pclk";
+			reg = <0xe0000000 0x1000>;
+			interrupts = <0x00 0x1b 0x04>;
+			interrupt-parent = <0x12>;
+		};
+
+		serial@e0001000 {
+			phandle = <0x1e>;
+			compatible = "xlnx,xuartps\0cdns,uart-r1p8";
+			status = "okay";
+			clocks = <0x20 0x18 0x20 0x29>;
+			clock-names = "uart_clk\0pclk";
+			reg = <0xe0001000 0x1000>;
+			interrupts = <0x00 0x32 0x04>;
+			interrupt-parent = <0x12>;
+			device_type = "serial";
+			xlnx,clock-freq = <0x5f5e100>;
+			xlnx,has-modem = <0x00>;
+			xlnx,ip-name = "ps7_uart";
+			cts-override;
+			port-number = <0x00>;
+			xlnx,uart-clk-freq-hz = <0x5f5e100>;
+		};
+
+		spi@e0006000 {
+			phandle = <0x37>;
+			compatible = "xlnx,zynq-spi-r1p6";
+			reg = <0xe0006000 0x1000>;
+			status = "disabled";
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x1a 0x04>;
+			clocks = <0x20 0x19 0x20 0x22>;
+			clock-names = "ref_clk\0pclk";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+		};
+
+		spi@e0007000 {
+			phandle = <0x38>;
+			compatible = "xlnx,zynq-spi-r1p6";
+			reg = <0xe0007000 0x1000>;
+			status = "disabled";
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x31 0x04>;
+			clocks = <0x20 0x1a 0x20 0x23>;
+			clock-names = "ref_clk\0pclk";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+		};
+
+		spi@e000d000 {
+			phandle = <0x39>;
+			compatible = "xlnx,zynq-qspi-1.0";
+			reg = <0xe000d000 0x1000>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x13 0x04>;
+			clocks = <0x20 0x0a 0x20 0x2b>;
+			clock-names = "ref_clk\0pclk";
+			status = "disabled";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+		};
+
+		ethernet@e000b000 {
+			phandle = <0x0e>;
+			compatible = "xlnx,zynq-gem\0cdns,gem";
+			reg = <0xe000b000 0x1000>;
+			status = "okay";
+			interrupts = <0x00 0x16 0x04>;
+			interrupt-parent = <0x12>;
+			clocks = <0x20 0x1e 0x20 0x1e 0x20 0x0d>;
+			clock-names = "pclk\0hclk\0tx_clk";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+			xlnx,has-mdio = <0x01>;
+			phy-mode = "mii";
+			xlnx,enet-slcr-1000mbps-div0 = <0x01>;
+			xlnx,enet-slcr-10mbps-div0 = <0x01>;
+			xlnx,enet-slcr-1000mbps-div1 = <0x01>;
+			xlnx,enet-slcr-10mbps-div1 = <0x32>;
+			xlnx,ip-name = "ps7_ethernet";
+			xlnx,eth-mode = <0x00>;
+			xlnx,enet-clk-freq-hz = <0x17d7840>;
+			xlnx,enet-slcr-100mbps-div0 = <0x01>;
+			xlnx,ptp-enet-clock = <0x69f6bcb>;
+			xlnx,enet-slcr-100mbps-div1 = <0x05>;
+			phy-handle = <0x25>;
+			assigned-clocks = <0x20 0x12>;
+			assigned-clock-rates = <0x17d7840>;
+
+			ethernet-phy@0 {
+				phandle = <0x25>;
+				reg = <0x00>;
+			};
+		};
+
+		ethernet@e000c000 {
+			phandle = <0x3a>;
+			compatible = "xlnx,zynq-gem\0cdns,gem";
+			reg = <0xe000c000 0x1000>;
+			status = "disabled";
+			interrupts = <0x00 0x2d 0x04>;
+			interrupt-parent = <0x12>;
+			clocks = <0x20 0x1f 0x20 0x1f 0x20 0x0e>;
+			clock-names = "pclk\0hclk\0tx_clk";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+		};
+
+		memory-controller@e000e000 {
+			phandle = <0x1d>;
+			compatible = "arm,pl353-smc-r2p1\0arm,primecell";
+			reg = <0xe000e000 0x1000>;
+			status = "okay";
+			clock-names = "memclk\0apb_pclk";
+			clocks = <0x20 0x0b 0x20 0x2c>;
+			ranges = <0x00 0x00 0xe1000000 0x1000000 0x01 0x00 0xe2000000 0x2000000 0x02 0x00 0xe4000000 0x2000000>;
+			#address-cells = <0x02>;
+			#size-cells = <0x01>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x12 0x04>;
+			xlnx,sram-chip-sel1 = <0x00>;
+			xlnx,nor-chip-sel1 = <0x00>;
+			xlnx,addr25 = <0x00>;
+			nand-bus-width = <0x08>;
+			flashbase = <0xe000e000>;
+			xlnx,ip-name = "ps7_smcc";
+			xlnx,sram-chip-sel0 = <0x00>;
+			xlnx,nor-chip-sel0 = <0x00>;
+
+			nand-controller@0,0 {
+				phandle = <0x15>;
+				compatible = "arm,pl353-nand-r2p1";
+				reg = <0x00 0x00 0x1000000>;
+				status = "okay";
+				arm,nand-cycle-t5 = <0x00>;
+				xlnx,nand-clk-freq-hz = <0x5f5e100>;
+				arm,nand-cycle-t6 = <0x00>;
+				xlnx,nand-width = <0x08>;
+				nand-bus-width = <0x08>;
+				xlnx,ip-name = "ps7_nand";
+				xlnx,nand-cycle-t0 = <0x0b>;
+				xlnx,nand-cycle-t1 = <0x0b>;
+				xlnx,nand-cycle-t2 = <0x01>;
+				xlnx,nand-cycle-t3 = <0x01>;
+				xlnx,nand-cycle-t4 = <0x01>;
+				xlnx,nand-cycle-t5 = <0x01>;
+				arm,nand-cycle-t0 = <0x01>;
+				xlnx,nand-cycle-t6 = <0x01>;
+				arm,nand-cycle-t1 = <0x01>;
+				arm,nand-cycle-t2 = <0x00>;
+				arm,nand-cycle-t3 = <0x00>;
+				arm,nand-cycle-t4 = <0x00>;
+			};
+
+			flash@1,0 {
+				phandle = <0x3b>;
+				status = "disabled";
+				compatible = "cfi-flash";
+				reg = <0x01 0x00 0x2000000>;
+			};
+		};
+
+		mmc@e0100000 {
+			phandle = <0x1b>;
+			compatible = "arasan,sdhci-8.9a";
+			status = "okay";
+			clock-names = "clk_xin\0clk_ahb";
+			clocks = <0x20 0x15 0x20 0x20>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x18 0x04>;
+			reg = <0xe0100000 0x1000>;
+			xlnx,has-power = <0x00>;
+			xlnx,ip-name = "ps7_sdio";
+			xlnx,sdio-clk-freq-hz = <0x5f5e100>;
+			xlnx,has-wp = <0x00>;
+			xlnx,has-cd = <0x01>;
+			disable-wp;
+			no-1-8-v;
+		};
+
+		mmc@e0101000 {
+			phandle = <0x3c>;
+			compatible = "arasan,sdhci-8.9a";
+			status = "disabled";
+			clock-names = "clk_xin\0clk_ahb";
+			clocks = <0x20 0x16 0x20 0x21>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x2f 0x04>;
+			reg = <0xe0101000 0x1000>;
+		};
+
+		slcr@f8000000 {
+			phandle = <0x1c>;
+			bootph-all;
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+			compatible = "xlnx,zynq-slcr\0syscon\0simple-mfd";
+			reg = <0xf8000000 0x1000>;
+			ranges;
+			status = "okay";
+			xlnx,ip-name = "ps7_slcr";
+
+			clkc@100 {
+				phandle = <0x20>;
+				bootph-all;
+				#clock-cells = <0x01>;
+				compatible = "xlnx,ps7-clkc";
+				fclk-enable = <0x09>;
+				clock-output-names = "armpll\0ddrpll\0iopll\0cpu_6or4x\0cpu_3or2x\0cpu_2x\0cpu_1x\0ddr2x\0ddr3x\0dci\0lqspi\0smc\0pcap\0gem0\0gem1\0fclk0\0fclk1\0fclk2\0fclk3\0can0\0can1\0sdio0\0sdio1\0uart0\0uart1\0spi0\0spi1\0dma\0usb0_aper\0usb1_aper\0gem0_aper\0gem1_aper\0sdio0_aper\0sdio1_aper\0spi0_aper\0spi1_aper\0can0_aper\0can1_aper\0i2c0_aper\0i2c1_aper\0uart0_aper\0uart1_aper\0gpio_aper\0lqspi_aper\0smc_aper\0swdt\0dbg_trc\0dbg_apb";
+				reg = <0x100 0x100>;
+				ps-clk-frequency = <0x1fca055>;
+			};
+
+			rstc@200 {
+				phandle = <0x3d>;
+				compatible = "xlnx,zynq-reset";
+				reg = <0x200 0x48>;
+				#reset-cells = <0x01>;
+				syscon = <0x1c>;
+			};
+
+			pinctrl@700 {
+				phandle = <0x3e>;
+				compatible = "xlnx,pinctrl-zynq";
+				reg = <0x700 0x200>;
+				syscon = <0x1c>;
+			};
+		};
+
+		dma-controller@f8003000 {
+			phandle = <0x0d>;
+			compatible = "arm,pl330\0arm,primecell";
+			reg = <0xf8003000 0x1000>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x0d 0x04 0x00 0x0e 0x04 0x00 0x0f 0x04 0x00 0x10 0x04 0x00 0x11 0x04 0x00 0x28 0x04 0x00 0x29 0x04 0x00 0x2a 0x04 0x00 0x2b 0x04>;
+			#dma-cells = <0x01>;
+			clocks = <0x20 0x1b>;
+			clock-names = "apb_pclk";
+			status = "okay";
+			xlnx,ip-name = "ps7_dma";
+			xlnx,is-secure;
+		};
+
+		devcfg@f8007000 {
+			phandle = <0x0b>;
+			compatible = "xlnx,zynq-devcfg-1.0";
+			reg = <0xf8007000 0x100>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x08 0x04>;
+			clocks = <0x20 0x0c 0x20 0x0f 0x20 0x10 0x20 0x11 0x20 0x12>;
+			clock-names = "ref_clk\0fclk0\0fclk1\0fclk2\0fclk3";
+			syscon = <0x1c>;
+			status = "okay";
+			xlnx,ip-name = "ps7_dev_cfg";
+		};
+
+		efuse@f800d000 {
+			phandle = <0x3f>;
+			compatible = "xlnx,zynq-efuse";
+			reg = <0xf800d000 0x20>;
+		};
+
+		timer@f8f00200 {
+			phandle = <0x0f>;
+			compatible = "arm,cortex-a9-global-timer";
+			reg = <0xf8f00200 0x20>;
+			interrupts = <0x01 0x0b 0x301>;
+			interrupt-parent = <0x12>;
+			clocks = <0x20 0x04>;
+			status = "okay";
+			xlnx,ip-name = "ps7_globaltimer";
+		};
+
+		timer@f8001000 {
+			phandle = <0x40>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x0a 0x04 0x00 0x0b 0x04 0x00 0x0c 0x04>;
+			compatible = "cdns,ttc";
+			clocks = <0x20 0x06>;
+			reg = <0xf8001000 0x1000>;
+		};
+
+		timer@f8002000 {
+			phandle = <0x41>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x25 0x04 0x00 0x26 0x04 0x00 0x27 0x04>;
+			compatible = "cdns,ttc";
+			clocks = <0x20 0x06>;
+			reg = <0xf8002000 0x1000>;
+		};
+
+		timer@f8f00600 {
+			phandle = <0x19>;
+			bootph-all;
+			interrupt-parent = <0x12>;
+			interrupts = <0x01 0x0d 0x301>;
+			compatible = "arm,cortex-a9-twd-timer";
+			reg = <0xf8f00600 0x20>;
+			clocks = <0x20 0x04>;
+			status = "okay";
+			xlnx,ip-name = "ps7_scutimer";
+		};
+
+		scuwatchdog@f8f00620 {
+			phandle = <0x1a>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x01 0x0e 0x04>;
+			compatible = "xlnx,ps7-scuwdt-1.00.a";
+			reg = <0xf8f00620 0xe0>;
+			status = "okay";
+			xlnx,ip-name = "ps7_scuwdt";
+		};
+
+		usb@e0002000 {
+			phandle = <0x42>;
+			compatible = "xlnx,zynq-usb-2.20a\0chipidea,usb2";
+			status = "disabled";
+			clocks = <0x20 0x1c>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x15 0x04>;
+			reg = <0xe0002000 0x1000>;
+			phy_type = "ulpi";
+		};
+
+		usb@e0003000 {
+			phandle = <0x43>;
+			compatible = "xlnx,zynq-usb-2.20a\0chipidea,usb2";
+			status = "disabled";
+			clocks = <0x20 0x1d>;
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x2c 0x04>;
+			reg = <0xe0003000 0x1000>;
+			phy_type = "ulpi";
+		};
+
+		watchdog@f8005000 {
+			phandle = <0x44>;
+			clocks = <0x20 0x2d>;
+			compatible = "cdns,wdt-r1p2";
+			interrupt-parent = <0x12>;
+			interrupts = <0x00 0x09 0x01>;
+			reg = <0xf8005000 0x1000>;
+			timeout-sec = <0x0a>;
+		};
+
+		coresight@f8800000 {
+			phandle = <0x09>;
+			compatible = "xlnx,ps7-coresight-comp-1.00.a";
+			status = "okay";
+			reg = <0xf8800000 0x100000>;
+			xlnx,ip-name = "ps7_coresight_comp";
+		};
+
+		etb@f8801000 {
+			compatible = "arm,coresight-etb10\0arm,primecell";
+			reg = <0xf8801000 0x1000>;
+			clocks = <0x20 0x1b 0x20 0x2e 0x20 0x2f>;
+			clock-names = "apb_pclk\0dbg_trc\0dbg_apb";
+
+			in-ports {
+
+				port {
+
+					endpoint {
+						phandle = <0x23>;
+						remote-endpoint = <0x26>;
+					};
+				};
+			};
+		};
+
+		tpiu@f8803000 {
+			compatible = "arm,coresight-tpiu\0arm,primecell";
+			reg = <0xf8803000 0x1000>;
+			clocks = <0x20 0x1b 0x20 0x2e 0x20 0x2f>;
+			clock-names = "apb_pclk\0dbg_trc\0dbg_apb";
+
+			in-ports {
+
+				port {
+
+					endpoint {
+						phandle = <0x22>;
+						remote-endpoint = <0x27>;
+					};
+				};
+			};
+		};
+
+		funnel@f8804000 {
+			compatible = "arm,coresight-static-funnel\0arm,primecell";
+			reg = <0xf8804000 0x1000>;
+			clocks = <0x20 0x1b 0x20 0x2e 0x20 0x2f>;
+			clock-names = "apb_pclk\0dbg_trc\0dbg_apb";
+
+			out-ports {
+
+				port {
+
+					endpoint {
+						phandle = <0x24>;
+						remote-endpoint = <0x28>;
+					};
+				};
+			};
+
+			in-ports {
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+
+				port@0 {
+					reg = <0x00>;
+
+					endpoint {
+						phandle = <0x2c>;
+						remote-endpoint = <0x29>;
+					};
+				};
+
+				port@1 {
+					reg = <0x01>;
+
+					endpoint {
+						phandle = <0x2e>;
+						remote-endpoint = <0x2a>;
+					};
+				};
+
+				port@2 {
+					reg = <0x02>;
+				};
+			};
+		};
+
+		ptm@f889c000 {
+			compatible = "arm,coresight-etm3x\0arm,primecell";
+			reg = <0xf889c000 0x1000>;
+			clocks = <0x20 0x1b 0x20 0x2e 0x20 0x2f>;
+			clock-names = "apb_pclk\0dbg_trc\0dbg_apb";
+			cpu = <0x2b>;
+
+			out-ports {
+
+				port {
+
+					endpoint {
+						phandle = <0x29>;
+						remote-endpoint = <0x2c>;
+					};
+				};
+			};
+		};
+
+		ptm@f889d000 {
+			compatible = "arm,coresight-etm3x\0arm,primecell";
+			reg = <0xf889d000 0x1000>;
+			clocks = <0x20 0x1b 0x20 0x2e 0x20 0x2f>;
+			clock-names = "apb_pclk\0dbg_trc\0dbg_apb";
+			cpu = <0x2d>;
+
+			out-ports {
+
+				port {
+
+					endpoint {
+						phandle = <0x2a>;
+						remote-endpoint = <0x2e>;
+					};
+				};
+			};
+		};
+
+		ps7-dma@f8004000 {
+			phandle = <0x0c>;
+			compatible = "xlnx,ps7-dma-1.00.a";
+			status = "okay";
+			xlnx,ip-name = "ps7_dma";
+			xlnx,is-secure;
+			reg = <0xf8004000 0x1000>;
+		};
+	};
+
+	amba_pl {
+		phandle = <0x48>;
+		ranges;
+		compatible = "simple-bus";
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+		firmware-name = "ebaz4205.bit.bin";
+	};
+
+	memory@0 {
+		phandle = <0x02>;
+		xlnx,ip-name = "ps7_ddr";
+		device_type = "memory";
+		memory_type = "memory";
+		reg = <0x00 0x10000000>;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	aliases {
+		serial0 = "/axi/serial@e0001000";
+		serial1 = "/axi/coresight@f8800000";
+		ethernet0 = "/axi/ethernet@e000b000";
+		mmc0 = "/axi/mmc@e0100000";
+	};
+
+	__symbols__ {
+		cpus_a9 = "/cpus-a9@0";
+		ps7_cortexa9_0 = "/cpus-a9@0/cpu@0";
+		ps7_cortexa9_1 = "/cpus-a9@0/cpu@1";
+		fpga_full = "/fpga-region";
+		regulator_vccpint = "/fixedregulator";
+		replicator_out_port0 = "/replicator/out-ports/port@0/endpoint";
+		replicator_out_port1 = "/replicator/out-ports/port@1/endpoint";
+		replicator_in_port0 = "/replicator/in-ports/port/endpoint";
+		amba = "/axi";
+		adc = "/axi/adc@f8007100";
+		can0 = "/axi/can@e0008000";
+		can1 = "/axi/can@e0009000";
+		gpio0 = "/axi/gpio@e000a000";
+		i2c0 = "/axi/i2c@e0004000";
+		i2c1 = "/axi/i2c@e0005000";
+		intc = "/axi/interrupt-controller@f8f01000";
+		L2 = "/axi/cache-controller@f8f02000";
+		mc = "/axi/memory-controller@f8006000";
+		ocm = "/axi/sram@fffc0000";
+		uart0 = "/axi/serial@e0000000";
+		uart1 = "/axi/serial@e0001000";
+		spi0 = "/axi/spi@e0006000";
+		spi1 = "/axi/spi@e0007000";
+		qspi = "/axi/spi@e000d000";
+		gem0 = "/axi/ethernet@e000b000";
+		phy0 = "/axi/ethernet@e000b000/ethernet-phy@0";
+		gem1 = "/axi/ethernet@e000c000";
+		smcc = "/axi/memory-controller@e000e000";
+		nfc0 = "/axi/memory-controller@e000e000/nand-controller@0,0";
+		nor0 = "/axi/memory-controller@e000e000/flash@1,0";
+		sdhci0 = "/axi/mmc@e0100000";
+		sdhci1 = "/axi/mmc@e0101000";
+		slcr = "/axi/slcr@f8000000";
+		clkc = "/axi/slcr@f8000000/clkc@100";
+		rstc = "/axi/slcr@f8000000/rstc@200";
+		pinctrl0 = "/axi/slcr@f8000000/pinctrl@700";
+		dmac_s = "/axi/dma-controller@f8003000";
+		devcfg = "/axi/devcfg@f8007000";
+		efuse = "/axi/efuse@f800d000";
+		global_timer = "/axi/timer@f8f00200";
+		ttc0 = "/axi/timer@f8001000";
+		ttc1 = "/axi/timer@f8002000";
+		scutimer = "/axi/timer@f8f00600";
+		scuwdt = "/axi/scuwatchdog@f8f00620";
+		usb0 = "/axi/usb@e0002000";
+		usb1 = "/axi/usb@e0003000";
+		watchdog0 = "/axi/watchdog@f8005000";
+		coresight = "/axi/coresight@f8800000";
+		etb_in_port = "/axi/etb@f8801000/in-ports/port/endpoint";
+		tpiu_in_port = "/axi/tpiu@f8803000/in-ports/port/endpoint";
+		funnel_out_port = "/axi/funnel@f8804000/out-ports/port/endpoint";
+		funnel0_in_port0 = "/axi/funnel@f8804000/in-ports/port@0/endpoint";
+		funnel0_in_port1 = "/axi/funnel@f8804000/in-ports/port@1/endpoint";
+		ptm0_out_port = "/axi/ptm@f889c000/out-ports/port/endpoint";
+		ptm1_out_port = "/axi/ptm@f889d000/out-ports/port/endpoint";
+		ps7_dma_ns = "/axi/ps7-dma@f8004000";
+		amba_pl = "/amba_pl";
+		ps7_ddr_0_memory = "/memory@00100000";
+		clocking3 = "/clocking3";
+		clocking0 = "/clocking0";
+	};
+
+	clocking3 {
+		phandle = <0x49>;
+		compatible = "xlnx,fclk";
+		assigned-clocks = <0x20 0x12>;
+		assigned-clock-rates = <0x17d7840>;
+		#clock-cells = <0x00>;
+		clock-output-names = "fabric_clk";
+		clocks = <0x20 0x12>;
+	};
+
+	clocking0 {
+		phandle = <0x4a>;
+		compatible = "xlnx,fclk";
+		assigned-clocks = <0x20 0x0f>;
+		assigned-clock-rates = <0x5f5e100>;
+		#clock-cells = <0x00>;
+		clock-output-names = "fabric_clk";
+		clocks = <0x20 0x0f>;
+	};
+};

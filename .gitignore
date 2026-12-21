@@ -1,0 +1,48 @@
+# Python / environments
+__pycache__/
+*.pyc
+.venv/
+
+# Large models, raw datasets, caches & checkpoints
+smollm_accel/models/data/*
+!smollm_accel/models/data/dataset_audit.json
+smollm_accel/models/hf_cache/
+*.pt
+*.safetensors
+*.q4b
+smollm_accel/models/smollm2-135m.tok
+smollm_accel/models/*.log
+
+# Vivado / Simulation / Build scratch & intermediate artifacts
+.Xil/
+vivado/*_proj/
+smollm_accel/vivado/*_proj/
+vivado_featurestore.json
+*.log
+*.jou
+*.pb
+*.wdb
+*.dcp
+*.str
+*.bit
+*.bit.bin
+*.xsa
+smollm_accel/sim/xsim.dir/
+smollm_accel/build/sdt_*/
+dts/sdt_ebaz4205/
+
+# Older superseded boot images / scratch DTS
+smollm_accel/build/BOOT-smollm.BIN
+smollm_accel/build/BOOT-smollm-v2.BIN
+smollm_accel/build/orig.dts
+
+# Yocto / SD image / Licenses
+images/
+yocto/yocto-sources/
+yocto/build/
+*.wic
+*.lic
+
+# Compiled binaries
+*.o
+*.out

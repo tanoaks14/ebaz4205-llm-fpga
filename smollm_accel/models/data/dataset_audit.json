@@ -1,0 +1,43 @@
+{
+  "raw_slice_bytes": 335543973,
+  "source_a_raw_docs": 409649,
+  "source_a_filtered_docs": 400496,
+  "source_a_rejects": {
+    "val_leak": 6247,
+    "bad_ending": 1464,
+    "too_long": 519,
+    "high_rep_4gram": 470,
+    "bench_leak": 67,
+    "non_ascii": 8,
+    "near_dup": 367,
+    "too_short": 11
+  },
+  "source_a_oov_docs_dropped": 46469,
+  "source_a_final_docs": 354027,
+  "source_a_final_tokens": 67262827,
+  "source_a_pct": 85.76,
+  "source_b_generated_docs": 135000,
+  "source_b_categories": {
+    "cause_effect": 29364,
+    "memory": 43199,
+    "logic": 18936,
+    "grammar": 13582,
+    "counting": 29919
+  },
+  "source_b_oov_docs_dropped": 0,
+  "source_b_final_docs": 135000,
+  "source_b_final_tokens": 11172451,
+  "source_b_pct": 14.24,
+  "vocab_size": 8192,
+  "raw_unique_smollm_tokens": 19436,
+  "total_train_tokens": 78435278,
+  "train_min_id": 0,
+  "train_max_id": 8191,
+  "val_tokens": 324970,
+  "val_a_tokens": 275032,
+  "val_b_tokens": 49938,
+  "val_a_oov_fallback_tokens": 388,
+  "val_b_oov_fallback_tokens": 0,
+  "decontamination_overlaps": 0,
+  "elapsed_s": 92.4
+}

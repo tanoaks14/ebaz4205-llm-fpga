@@ -1,0 +1,58 @@
+{
+  "model": "Looped-MG+KD-S2",
+  "init_val_ce": 2.15199,
+  "best_step": 1200,
+  "best_val_ce": 1.84678,
+  "best_val_ppl": 6.339,
+  "steps": 1200,
+  "tokens_seen": 19660800,
+  "n_main": 48,
+  "n_s2": 16,
+  "total_s": 243.9,
+  "avg_tok_s": 80613.6,
+  "decontamination_overlaps": 0,
+  "curve": [
+    {
+      "step": 0,
+      "val_ce": 2.15199,
+      "val_ppl": 8.602,
+      "elapsed_s": 0.0
+    },
+    {
+      "step": 200,
+      "val_ce": 1.9572,
+      "val_ppl": 7.08,
+      "elapsed_s": 40.7
+    },
+    {
+      "step": 400,
+      "val_ce": 1.91865,
+      "val_ppl": 6.812,
+      "elapsed_s": 81.6
+    },
+    {
+      "step": 600,
+      "val_ce": 1.89994,
+      "val_ppl": 6.685,
+      "elapsed_s": 121.9
+    },
+    {
+      "step": 800,
+      "val_ce": 1.87134,
+      "val_ppl": 6.497,
+      "elapsed_s": 162.2
+    },
+    {
+      "step": 1000,
+      "val_ce": 1.85855,
+      "val_ppl": 6.414,
+      "elapsed_s": 202.8
+    },
+    {
+      "step": 1200,
+      "val_ce": 1.84678,
+      "val_ppl": 6.339,
+      "elapsed_s": 243.9
+    }
+  ]
+}

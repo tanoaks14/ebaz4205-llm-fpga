@@ -1,0 +1,7 @@
+the_ROM_image:
+{
+    [bootloader] /home/akshay/Projects/ebaz4205/yocto/yocto-sources/build/tmp/deploy/images/ebaz4205-sdt/boot.bin-extracted/fsbl.elf
+    /home/akshay/Projects/ebaz4205/smollm_accel/build/smollm_q4.bit
+    /home/akshay/Projects/ebaz4205/yocto/yocto-sources/build/tmp/deploy/images/ebaz4205-sdt/boot.bin-extracted/u-boot.elf
+    [load=0x00100000] /home/akshay/Projects/ebaz4205/smollm_accel/build/cortexa9-linux-smollm-v2.dtb
+}

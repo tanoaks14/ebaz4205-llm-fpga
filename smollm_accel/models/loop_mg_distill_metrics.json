@@ -1,0 +1,77 @@
+{
+  "model": "Looped-MG+KD",
+  "variant": "multigrid_film_lora",
+  "params": 3184128,
+  "vocab_size": 8192,
+  "steps": 4000,
+  "tokens_seen": 65536000,
+  "temp": 2.0,
+  "alpha_kl": 0.7,
+  "best_step": 4000,
+  "best_val_ce": 2.15199,
+  "best_val_ppl": 8.602,
+  "total_s": 2294.0,
+  "avg_tok_s": 28569.0,
+  "curve": [
+    {
+      "step": 400,
+      "val_ce": 2.9843,
+      "val_ppl": 19.773,
+      "elapsed_s": 223.0
+    },
+    {
+      "step": 800,
+      "val_ce": 2.49928,
+      "val_ppl": 12.174,
+      "elapsed_s": 449.5
+    },
+    {
+      "step": 1200,
+      "val_ce": 2.34067,
+      "val_ppl": 10.388,
+      "elapsed_s": 679.5
+    },
+    {
+      "step": 1600,
+      "val_ce": 2.27414,
+      "val_ppl": 9.72,
+      "elapsed_s": 913.0
+    },
+    {
+      "step": 2000,
+      "val_ce": 2.24827,
+      "val_ppl": 9.471,
+      "elapsed_s": 1147.3
+    },
+    {
+      "step": 2400,
+      "val_ce": 2.21134,
+      "val_ppl": 9.128,
+      "elapsed_s": 1382.6
+    },
+    {
+      "step": 2800,
+      "val_ce": 2.19012,
+      "val_ppl": 8.936,
+      "elapsed_s": 1618.1
+    },
+    {
+      "step": 3200,
+      "val_ce": 2.17713,
+      "val_ppl": 8.821,
+      "elapsed_s": 1856.7
+    },
+    {
+      "step": 3600,
+      "val_ce": 2.16036,
+      "val_ppl": 8.674,
+      "elapsed_s": 2094.4
+    },
+    {
+      "step": 4000,
+      "val_ce": 2.15199,
+      "val_ppl": 8.602,
+      "elapsed_s": 2294.0
+    }
+  ]
+}
