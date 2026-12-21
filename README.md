@@ -144,10 +144,10 @@ Because weights are strictly $\{-1, 0, +1\}$, matrix multiplication needs **no m
 During training (via Straight-Through Estimator), each weight matrix $W$ is quantized by its mean absolute value $\gamma$:
 
 $$
-\gamma = \frac{1}{MK} \sum_{r,k} |W_{r,k}|, \qquad \widetilde{W}_{r,k} = \operatorname{clip}\!\left(\operatorname{round}\!\left(\frac{W_{r,k}}{\gamma}\right), -1, +1\right)
+\gamma = \frac{1}{MK} \sum_{r,k} |W_{r,k}|, \qquad \widetilde{W}_{r,k} = \mathrm{clip}\!\left(\mathrm{round}\!\left(\frac{W_{r,k}}{\gamma}\right), -1, +1\right)
 $$
 
-Activations $x \in \mathbb{R}^K$ are quantized per vector to signed `int8` with scale $s_x = \frac{\max_k |x_k|}{127}$. On the FPGA, each row accumulates strictly in `int32`, multiplies once by its fixed-point row scale $S_r = \operatorname{round}(s_{w,r} \cdot 2^{q_{\text{bits}}})$ (`q_bits = 14`), and shifts right by `shift = 6`:
+Activations $x \in \mathbb{R}^K$ are quantized per vector to signed `int8` with scale $s_x = \frac{\max_k |x_k|}{127}$. On the FPGA, each row accumulates strictly in `int32`, multiplies once by its fixed-point row scale $S_r = \mathrm{round}(s_{w,r} \cdot 2^{q_{\text{bits}}})$ (`q_bits = 14`), and shifts right by `shift = 6`:
 
 $$
 y_r = \left\lfloor \frac{\left(\sum_{k=0}^{K-1} \widetilde{W}_{r,k} \, x_{q,k}\right) S_r}{2^{\text{shift}}} \right\rfloor, \qquad \hat{y}_r = y_r \cdot s_x \cdot 2^{\text{shift} - q_{\text{bits}}}
@@ -248,7 +248,7 @@ To perform exact logit-level distillation without carrying a `49,152`-token `lm_
 **Stage 1 (`train_distill_mg_lora.py`, `4,000` steps, `65.54M` tokens, `38.2 min` on RTX 4060 Ti):** We froze `SmolLM2-135M-Instruct` in BF16, gathered its logits strictly at our aligned token indices $z_T[\mathcal{I}]$, and minimized blended hard cross-entropy and temperature-scaled KL divergence ($\alpha = 0.70$, $T = 2.0$):
 
 $$
-\mathcal{L} = (1 - \alpha)\,\mathcal{L}_{\text{CE}}(z_S, y) + \alpha\, T^2\,\mathrm{KL}\!\left(\operatorname{softmax}\!\left(\frac{z_T[\mathcal{I}]}{T}\right) \;\Big\|\; \operatorname{softmax}\!\left(\frac{z_S}{T}\right)\right)
+\mathcal{L} = (1 - \alpha)\,\mathcal{L}_{\text{CE}}(z_S, y) + \alpha\, T^2\,\mathrm{KL}\!\left(\mathrm{softmax}\!\left(\frac{z_T[\mathcal{I}]}{T}\right) \;\Big\|\; \mathrm{softmax}\!\left(\frac{z_S}{T}\right)\right)
 $$
 
 Every single one of the 10 evaluation checkpoints improved monotonically: `val_ce = 2.9843 -> 2.1520` (`val_ppl: 19.77 -> 8.60`).
@@ -336,7 +336,7 @@ $$
 The Composite Intelligence Score (`0-100`) combines chance-adjusted discriminative accuracy (`45%`), generative fluency/diversity/non-collapse (`30%`), and normalized compression (`25%`):
 
 $$
-\mathrm{Disc} = \frac{1}{4}\sum_{i=1}^{4} \operatorname{clip}\!\left(\frac{\mathrm{acc}_i - c_i}{100 - c_i}, 0, 1\right) \cdot 100
+\mathrm{Disc} = \frac{1}{4}\sum_{i=1}^{4} \mathrm{clip}\!\left(\frac{\mathrm{acc}_i - c_i}{100 - c_i}, 0, 1\right) \cdot 100
 $$
 
 $$
@@ -344,7 +344,7 @@ $$
 $$
 
 $$
-\mathrm{Comp} = \operatorname{clip}\!\left(\frac{4.0 - \mathrm{BPB}}{4.0 - 0.8}, 0, 1\right) \cdot 100, \qquad \mathrm{Score} = 0.45\,\mathrm{Disc} + 0.30\,\mathrm{Gen} + 0.25\,\mathrm{Comp}
+\mathrm{Comp} = \mathrm{clip}\!\left(\frac{4.0 - \mathrm{BPB}}{4.0 - 0.8}, 0, 1\right) \cdot 100, \qquad \mathrm{Score} = 0.45\,\mathrm{Disc} + 0.30\,\mathrm{Gen} + 0.25\,\mathrm{Comp}
 $$
 
 ### Three Small Benchmark Bugs We Caught and Fixed
